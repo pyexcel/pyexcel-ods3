@@ -25,9 +25,9 @@ project = 'pyexcel-ods3'
 copyright = '2015-2025 Onni Software Ltd.'
 author = 'C.W.'
 # The short X.Y version
-version = '0.6.1'
+version = '0.6.2'
 # The full version, including alpha/beta/rc tags
-release = '0.6.1'
+release = '0.6.2'
 
 # -- General configuration ---------------------------------------------------
 

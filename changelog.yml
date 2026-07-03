@@ -5,7 +5,12 @@ releases:
   - action: added
     details:
     - '`#36`: fixing get_data for a currency cell with no currency defined'
-  date: 10.7.2024
+  - action: updated
+    details:
+    - migrated tests from nose to pytest
+    - added pytest as a test dependency and enabled pytest in project metadata
+    - formatted source code and refreshed project metadata files
+  date: 3.7.2026
   version: 0.6.2
 - changes:
   - action: added
