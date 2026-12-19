@@ -5,7 +5,10 @@ releases:
   - action: added
     details:
     - '`#36`: fixing get_data for a currency cell with no currency defined'
-  date: 10.7.2024
+  - action: fixed
+    details:
+    - '#34: Write None as a blank cell and handle sheets with only empty rows'
+  date: tbd
   version: 0.6.2
 - changes:
   - action: added

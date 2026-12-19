@@ -34,8 +34,9 @@ class ODSSheetWriter(ISheetWriter):
         """
         write a row into the file
         """
-        count = 0
-        for cell in array:
+        for count, cell in enumerate(array):
+            if cell is None:
+                continue
             value_type = service.ODS_WRITE_FORMAT_COVERSION[type(cell)]
             if value_type == "time":
                 cell = cell.strftime("PT%HH%MM%SS")
@@ -61,7 +62,6 @@ class ODSSheetWriter(ISheetWriter):
             self.ods_sheet[self.current_row, count].set_value(
                 cell, value_type=value_type
             )
-            count += 1
         self.current_row += 1
 
     def write_array(self, table):
@@ -72,6 +72,8 @@ class ODSSheetWriter(ISheetWriter):
         if rows < 1:
             return
         columns = max([len(row) for row in to_write_data])
+        if not columns:
+            return
         self._set_size((rows, columns))
         for row in to_write_data:
             self.write_row(row)
