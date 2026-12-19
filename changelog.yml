@@ -6,6 +6,7 @@ releases:
     details:
     - Check the precision limit for negative numbers when writing ODS files.
     - Preserve microseconds when writing datetime cells to ODS files.
+    - '#34: Write None as a blank cell and handle sheets with only empty rows'
   date: tbd
   version: 0.6.4
 - changes:
