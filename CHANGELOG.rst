@@ -1,13 +1,19 @@
 Change log
 ================================================================================
 
-0.6.2 - 10.7.2024
+0.6.2 - 3.7.2026
 --------------------------------------------------------------------------------
 
 **added**
 
 #. `#36 <https://github.com/pyexcel/pyexcel-ods3/issues/36>`_: fixing get_data
    for a currency cell with no currency defined
+
+**updated**
+
+#. migrated tests from nose to pytest
+#. added pytest as a test dependency and enabled pytest in project metadata
+#. formatted source code and refreshed project metadata files
 
 0.6.1 - 1.2.2022
 --------------------------------------------------------------------------------

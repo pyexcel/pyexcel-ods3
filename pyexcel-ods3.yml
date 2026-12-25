@@ -21,3 +21,6 @@ description: |-
   A wrapper library to read, manipulate and write data in ods format
 python_requires: ">=3.6"
 min_python_version: "3.6"
+excluded_github_users:
+  - chfw
+  - Copilot

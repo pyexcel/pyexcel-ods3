@@ -1,0 +1,17 @@
+# Memory: pyexcel-ods3
+
+Read [AGENT.md](AGENT.md) for the mandatory memory workflow and existing changelog/version-bump rules. Some pre-existing notes refer to `pyexcel-io.yml` and `pyexcel/` paths, not this repository's `pyexcel-ods3.yml` and `pyexcel_ods3/`; preserve those instructions and check the actual target before acting.
+
+## Purpose and dependencies
+- `pyexcel_ods3` is an ODS reader/writer plugin for `pyexcel-io`, backed by `ezodf` from `pyexcel-ezodf`. Declared runtime dependencies are `pyexcel-io>=0.6.2`, `lxml`, and `pyexcel-ezodf>=0.3.3`. It can also be used through pyexcel or its standalone `get_data` and `save_data` wrappers.
+- The README says fonts, colors, charts, and password-protected files are unsupported. The ezodf-backed reader opens the document before pagination; do not assume that `iget_data` or a row limit makes this a streaming ODS parser.
+
+## Registration and data flow
+- `pyexcel_ods3/__init__.py` registers v2 binary `ods` plugins via `IOPluginInfoChainV2`: `odsr.ODSBook` for file/memory reads, `odsr.ODSBookInContent` for raw content reads, and `odsw.ODSWriter` for file/memory writes. There is no content-location writer registration here. Standalone wrappers default stream inputs/outputs to `ods` and delegate to `pyexcel_io.io`.
+- `odsr.py`: `ODSBook` opens with `ezodf.opendoc` and exposes `NamedContent` sheets; `ODSBookInContent` wraps bytes in `BytesIO`. `ODSSheet` supplies row/column iterators and converts values using `pyexcel_io.service`, including optional integral-float detection and special currency handling.
+- `ODSSheet` lazily scans native cells to find the last row and column with non-`None` data, suppressing formatting-only trailing extent. Empty strings count toward those bounds; the common `pyexcel_io.sheet.SheetReader` subsequently controls per-row trailing empty cells, filtering, and rendering. Bounds scanning is across the native sheet, so check performance and empty-sheet behavior when changing it.
+- `odsw.py`: `ODSWriter` creates an ezodf document, disables backups by default, creates sheet writers, and saves on close. `ODSSheetWriter` sizes each sheet from the rows (materializing a generator), converts date/time/datetime/timedelta values, and checks large numeric values against `MAX_INTEGER`; its type mapping comes from `pyexcel_io.service`.
+
+## Tests and generated files
+- `tests/fixtures/` holds ODS examples. Tests cover typed values, writing, filtering, multiple sheets, multiline text, content/stream use, regression cases including ghost rows/columns, and pyexcel integration. Some tests create files in the repository root and clean them up; the issue-23 network test is skipped unless `TRAVIS` is set. Run from the repository root: `test.sh` invokes pytest with doctest modules under coverage. `tests/requirements.txt` lists test dependencies including pyexcel and psutil.
+- `.moban.yml` uses `pyexcel-ods3.yml` and local `.moban.d/` templates. Explicit generated targets include `README.rst`, `setup.py`, `docs/source/conf.py`, `MANIFEST.in`, `tests/requirements.txt`, and `.gitignore`. For generated changes, inspect the applicable configuration/template and inherited moban rules rather than assuming every file is generated. Existing version-bump exclusions in `AGENT.md` still apply.
