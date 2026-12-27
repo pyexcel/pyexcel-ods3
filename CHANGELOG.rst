@@ -1,6 +1,16 @@
 Change log
 ================================================================================
 
+0.6.3 - tbd
+--------------------------------------------------------------------------------
+
+**updated**
+
+#. attach the sheet to the book before writing cells, so that saving a sheet is
+   linear instead of quadratic in the number of cells. Saving 100000 rows x 4
+   columns drops from ~228s to ~5s.
+#. Accept single-pass table and row iterators when writing ODS sheets.
+
 0.6.2 - 3.7.2026
 --------------------------------------------------------------------------------
 
