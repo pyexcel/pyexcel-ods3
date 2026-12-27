@@ -1,6 +1,30 @@
 Change log
 ================================================================================
 
+0.6.3 - 27.12.2026
+--------------------------------------------------------------------------------
+
+**updated**
+
+#. attach the sheet to the book before writing cells, so that saving a sheet is
+   linear instead of quadratic in the number of cells. Saving 100000 rows x 4
+   columns drops from ~228s to ~5s.
+#. Accept single-pass table and row iterators when writing ODS sheets.
+
+0.6.2 - 3.7.2026
+--------------------------------------------------------------------------------
+
+**added**
+
+#. `#36 <https://github.com/pyexcel/pyexcel-ods3/issues/36>`_: fixing get_data
+   for a currency cell with no currency defined
+
+**updated**
+
+#. migrated tests from nose to pytest
+#. added pytest as a test dependency and enabled pytest in project metadata
+#. formatted source code and refreshed project metadata files
+
 0.6.1 - 1.2.2022
 --------------------------------------------------------------------------------
 

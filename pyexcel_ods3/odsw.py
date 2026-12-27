@@ -1,13 +1,14 @@
 """
-    pyexcel_ods3.odsw
-    ~~~~~~~~~~~~~~~~~~~
+pyexcel_ods3.odsw
+~~~~~~~~~~~~~~~~~~~
 
-    ods writer using ezodf
+ods writer using ezodf
 
-    :copyright: (c)  2015-2022 by Onni Software Ltd. & its contributors
-    :license: New BSD License
+:copyright: (c)  2015-2022 by Onni Software Ltd. & its contributors
+:license: New BSD License
 """
-import types
+
+from collections.abc import Sized
 
 import ezodf
 import pyexcel_io.service as service
@@ -24,6 +25,11 @@ class ODSSheetWriter(ISheetWriter):
     def __init__(self, ods_book, ods_sheet, sheet_name, **keywords):
         self.ods_book = ods_book
         self.ods_sheet = ezodf.Sheet(sheet_name)
+        # Attach the sheet to the book while it is still empty. Appending
+        # a fully populated sheet would make lxml reconcile the namespace
+        # declarations of every cell at once, which scales quadratically
+        # with the number of cells.
+        self.ods_book.sheets += self.ods_sheet
         self.current_row = 0
 
     def _set_size(self, size):
@@ -64,9 +70,10 @@ class ODSSheetWriter(ISheetWriter):
         self.current_row += 1
 
     def write_array(self, table):
-        to_write_data = table
-        if isinstance(to_write_data, types.GeneratorType):
-            to_write_data = list(table)
+        # Size the sheet without exhausting rows that can only be read once.
+        to_write_data = [
+            row if isinstance(row, Sized) else list(row) for row in table
+        ]
         rows = len(to_write_data)
         if rows < 1:
             return
@@ -80,7 +87,6 @@ class ODSSheetWriter(ISheetWriter):
         This call writes file
 
         """
-        self.ods_book.sheets += self.ods_sheet
 
 
 class ODSWriter(IWriter):
@@ -102,7 +108,7 @@ class ODSWriter(IWriter):
 
     def create_sheet(self, name):
         """
-        write a row into the file
+        create a sheet writer
         """
         return ODSSheetWriter(self.ods_book, None, name)
 
