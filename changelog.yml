@@ -9,7 +9,7 @@ releases:
       x 4 columns drops from ~228s to ~5s.
 
     - Accept single-pass table and row iterators when writing ODS sheets.
-  date: tbd
+  date: 27.12.2026
   version: 0.6.3
 - changes:
   - action: added
