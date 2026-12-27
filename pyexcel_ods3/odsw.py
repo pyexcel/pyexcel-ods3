@@ -56,7 +56,7 @@ class ODSSheetWriter(ISheetWriter):
                 )
                 value_type = "date"
             elif value_type == "float":
-                if cell > MAX_INTEGER:
+                if abs(cell) > MAX_INTEGER:
                     raise IntegerAccuracyLossError("%s is too big" % cell)
             self.ods_sheet[self.current_row, count].set_value(
                 cell, value_type=value_type

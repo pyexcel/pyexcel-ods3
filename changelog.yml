@@ -2,6 +2,11 @@ name: pyexcel-ods3
 organisation: pyexcel
 releases:
 - changes:
+  - action: fixed
+    details:
+    - Check the precision limit for negative numbers when writing ODS files.
+  version: unreleased
+- changes:
   - action: added
     details:
     - '`#36`: fixing get_data for a currency cell with no currency defined'
