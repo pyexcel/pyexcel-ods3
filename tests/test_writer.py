@@ -1,8 +1,8 @@
 import os
-import time
 
 from base import PyexcelWriterBase, PyexcelHatWriterBase
 from pyexcel_ods3 import get_data
+from pyexcel_ods3.odsw import ODSSheetWriter
 from pyexcel_ods3.odsw import ODSWriter as Writer
 
 
@@ -48,35 +48,36 @@ class TestodsHatWriter(PyexcelHatWriterBase):
             os.unlink(self.testfile)
 
 
-def test_writing_100k_rows_stays_linear():
-    # Regression test for the quadratic append() cost: writing a sheet
-    # detached from the book and only attaching it on close() used to take
-    # ~228s for 100000 rows, because attaching the fully populated sheet
-    # made lxml reconcile the namespace declarations of every cell in one
-    # pass. A fix keeping this linear should stay well under 10s even on
-    # slow CI machines.
-    test_file = "linear.ods"
-    rows = [
-        [i, i * 7, "verb", f"row {i}, a moderately long description string"]
-        for i in range(100000)
-    ]
+def test_sheet_attached_before_populating(tmp_path, monkeypatch):
+    # Attaching a populated sheet causes quadratic namespace reconciliation.
+    set_size = ODSSheetWriter._set_size
+    write_row = ODSSheetWriter.write_row
+    calls = []
+
+    def checked_set_size(sheet, size):
+        assert (
+            sheet.ods_sheet.xmlnode.getparent() is sheet.ods_book.body.xmlnode
+        )
+        calls.append("size")
+        return set_size(sheet, size)
+
+    def checked_write_row(sheet, row):
+        assert (
+            sheet.ods_sheet.xmlnode.getparent() is sheet.ods_book.body.xmlnode
+        )
+        calls.append("row")
+        return write_row(sheet, row)
+
+    monkeypatch.setattr(ODSSheetWriter, "_set_size", checked_set_size)
+    monkeypatch.setattr(ODSSheetWriter, "write_row", checked_write_row)
+    test_file = str(tmp_path / "linear.ods")
+    rows = [[1, 7, "first"], [2, 14, "second"]]
     writer = Writer(test_file, "ods")
-    t0 = time.perf_counter()
     writer.write({"Sheet1": rows})
     writer.close()
-    elapsed = time.perf_counter() - t0
 
-    content = get_data(test_file)
-    written_rows = list(content["Sheet1"])
-    assert written_rows[0] == rows[0]
-    assert written_rows[-1] == rows[-1]
-
-    os.unlink(test_file)
-
-    assert elapsed < 10, (
-        f"writing 100000 rows took {elapsed:.1f}s; "
-        "this used to take ~228s due to quadratic namespace reconciliation"
-    )
+    assert calls == ["size", "row", "row"]
+    assert list(get_data(test_file)["Sheet1"]) == rows
 
 
 def test_pr_28():
