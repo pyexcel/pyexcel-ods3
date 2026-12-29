@@ -1,9 +1,9 @@
 overrides: "pyexcel.yaml"
 name: "pyexcel-ods3"
 nick_name: ods3
-version: 0.6.3
-current_version: 0.6.3
-release: 0.6.3
+version: 0.6.4
+current_version: 0.6.4
+release: 0.6.4
 file_type: ods
 is_on_conda: true
 dependencies:
