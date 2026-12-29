@@ -1,7 +1,8 @@
 import os
+from io import BytesIO
 
 from base import PyexcelWriterBase, PyexcelHatWriterBase
-from pyexcel_ods3 import get_data
+from pyexcel_ods3 import get_data, save_data
 from pyexcel_ods3.odsw import ODSSheetWriter
 from pyexcel_ods3.odsw import ODSWriter as Writer
 
@@ -112,3 +113,19 @@ def test_datetime_round_trip_preserves_microseconds(tmp_path):
     assert list(get_data(path)["timestamps"]) == [
         [timestamp] for timestamp in timestamps
     ]
+
+
+def test_blank_cells_preserve_column_positions():
+    book = BytesIO()
+    save_data(book, {"Sheet": [[None, 0, None, False, "end"]]})
+    book.seek(0)
+    row = get_data(book)["Sheet"][0]
+    assert row == ["", 0, "", False, "end"]
+    assert row[3] is False
+
+
+def test_sheet_with_only_empty_rows():
+    book = BytesIO()
+    save_data(book, {"Empty": [[], []], "Other": [["value"]]})
+    book.seek(0)
+    assert get_data(book) == {"Empty": [], "Other": [["value"]]}
