@@ -5,6 +5,7 @@ releases:
   - action: fixed
     details:
     - Check the precision limit for negative numbers when writing ODS files.
+    - Preserve microseconds when writing datetime cells to ODS files.
   date: tbd
   version: 0.6.4
 - changes:
