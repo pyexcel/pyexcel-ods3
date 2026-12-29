@@ -90,20 +90,22 @@ def test_issue_23():
     pe.get_book(url=url)
 
 
-def test_issue_30():
+@pytest.mark.parametrize("value", [999999999999999, -999999999999999])
+def test_issue_30(value):
     test_file = "issue_30.ods"
     sheet = pe.Sheet()
-    sheet[0, 0] = 999999999999999
+    sheet[0, 0] = value
     sheet.save_as(test_file)
     sheet2 = pe.get_sheet(file_name=test_file)
     assert sheet[0, 0] == sheet2[0, 0]
     os.unlink(test_file)
 
 
-def test_issue_30_precision_loss():
-    test_file = "issue_30_2.ods"
+@pytest.mark.parametrize("value", [9999999999999999, -9999999999999999])
+def test_issue_30_precision_loss(value, tmp_path):
+    test_file = str(tmp_path / "issue_30_2.ods")
     sheet = pe.Sheet()
-    sheet[0, 0] = 9999999999999999
+    sheet[0, 0] = value
     with pytest.raises(IntegerAccuracyLossError):
         sheet.save_as(test_file)
 
