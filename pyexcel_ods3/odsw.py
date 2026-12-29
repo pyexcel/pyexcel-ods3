@@ -51,14 +51,9 @@ class ODSSheetWriter(ISheetWriter):
                 cell = "PT%02dH%02dM%02dS" % (hours, minutes, seconds)
                 value_type = "time"
             if value_type == "datetime":
-                cell = "%04d-%02d-%02dT%02d:%02d:%02d" % (
-                    cell.year,
-                    cell.month,
-                    cell.day,
-                    cell.hour,
-                    cell.minute,
-                    cell.second,
-                )
+                # Keep the existing timezone-naive representation while
+                # preserving fractional seconds when present.
+                cell = cell.replace(tzinfo=None).isoformat()
                 value_type = "date"
             elif value_type == "float":
                 if abs(cell) > MAX_INTEGER:

@@ -95,3 +95,20 @@ def test_pr_28():
     assert content == {"shee1": [[datetime(2022, 1, 30, 15, 45, 45)]]}
 
     os.unlink(test_file)
+
+
+def test_datetime_round_trip_preserves_microseconds(tmp_path):
+    from datetime import datetime
+
+    timestamps = [
+        datetime(2026, 12, 23, 8, 12, 30, 123456),
+        datetime(2026, 12, 23, 8, 12, 30, 123457),
+    ]
+    path = str(tmp_path / "timestamps.ods")
+    writer = Writer(path, "ods")
+    writer.write({"timestamps": [[timestamp] for timestamp in timestamps]})
+    writer.close()
+
+    assert list(get_data(path)["timestamps"]) == [
+        [timestamp] for timestamp in timestamps
+    ]
