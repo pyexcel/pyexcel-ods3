@@ -7,6 +7,7 @@ Change log
 **fixed**
 
 #. Check the precision limit for negative numbers when writing ODS files.
+#. Preserve microseconds when writing datetime cells to ODS files.
 
 0.6.3 - 27.12.2026
 --------------------------------------------------------------------------------
