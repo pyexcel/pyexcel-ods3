@@ -9,6 +9,8 @@ Change log
 #. Use the pyexcel-io time converters to preserve fractional seconds and
    negative durations in ODS files.
 #. Write Decimal values as numbers instead of raising a KeyError.
+#. Write NumPy numbers, enumerations and other classes derived from a known type
+   instead of raising a KeyError.
 
 0.6.4 - 29.12.2026
 --------------------------------------------------------------------------------
