@@ -1,6 +1,6 @@
 
 
-11 contributors
+12 contributors
 ================================================================================
 
 In alphabetical order:
@@ -13,6 +13,7 @@ In alphabetical order:
 * `Nash Aschenbath <https://github.com/Aschenbath>`_
 * `Orxan Mammadov <https://github.com/orxanmammadov>`_
 * `Rami Abdelrazzaq <https://github.com/RamiNoodle733>`_
+* `resenorlando <https://github.com/resenorlando>`_
 * `Sih Sîng-hông薛丞宏 <https://github.com/sih4sing5hong5>`_
 * `Stephen J. Fuhry <https://github.com/fuhrysteve>`_
 * `Vincent Raspal <https://github.com/vinraspa>`_
