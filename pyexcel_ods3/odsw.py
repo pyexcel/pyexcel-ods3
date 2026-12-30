@@ -8,6 +8,7 @@ ods writer using ezodf
 :license: New BSD License
 """
 
+from decimal import Decimal
 from collections.abc import Sized
 
 import ezodf
@@ -42,6 +43,9 @@ class ODSSheetWriter(ISheetWriter):
         for count, cell in enumerate(array):
             if cell is None:
                 continue
+            if isinstance(cell, Decimal):
+                # ODS stores every number as a float
+                cell = float(cell)
             value_type = service.ODS_WRITE_FORMAT_COVERSION[type(cell)]
             if value_type == "time":
                 cell = cell.strftime("PT%HH%MM%SS")
