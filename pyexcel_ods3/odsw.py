@@ -9,6 +9,7 @@ ods writer using ezodf
 """
 
 from decimal import Decimal
+from numbers import Real, Integral
 from collections.abc import Sized
 
 import ezodf
@@ -16,6 +17,25 @@ import pyexcel_io.service as service
 from pyexcel_io.constants import MAX_INTEGER
 from pyexcel_io.exceptions import IntegerAccuracyLossError
 from pyexcel_io.plugin_api import IWriter, ISheetWriter
+
+
+def _convert_other_type(cell):
+    """
+    Find the ODS type of a number of another kind, such as Decimal or
+    numpy.int64, or of a value whose class derives from a known one
+    """
+    if isinstance(cell, Integral):
+        return int(cell), "float"
+    if isinstance(cell, (Decimal, Real)):
+        # ODS stores every number as a float
+        return float(cell), "float"
+    if isinstance(cell, str):
+        # the text itself, even if the class has its own __str__
+        return str.__str__(cell), "string"
+    for base in type(cell).__mro__:
+        if base in service.ODS_WRITE_FORMAT_COVERSION:
+            return cell, service.ODS_WRITE_FORMAT_COVERSION[base]
+    raise KeyError(type(cell))
 
 
 class ODSSheetWriter(ISheetWriter):
@@ -43,10 +63,9 @@ class ODSSheetWriter(ISheetWriter):
         for count, cell in enumerate(array):
             if cell is None:
                 continue
-            if isinstance(cell, Decimal):
-                # ODS stores every number as a float
-                cell = float(cell)
-            value_type = service.ODS_WRITE_FORMAT_COVERSION[type(cell)]
+            value_type = service.ODS_WRITE_FORMAT_COVERSION.get(type(cell))
+            if value_type is None:
+                cell, value_type = _convert_other_type(cell)
             if value_type in ("time", "timedelta"):
                 cell = service.ODS_VALUE_CONVERTERS[value_type](cell)
                 value_type = "time"
