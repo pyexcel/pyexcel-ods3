@@ -47,15 +47,10 @@ class ODSSheetWriter(ISheetWriter):
                 # ODS stores every number as a float
                 cell = float(cell)
             value_type = service.ODS_WRITE_FORMAT_COVERSION[type(cell)]
-            if value_type == "time":
-                cell = cell.strftime("PT%HH%MM%SS")
-            elif value_type == "timedelta":
-                hours = cell.days * 24 + cell.seconds // 3600
-                minutes = (cell.seconds // 60) % 60
-                seconds = cell.seconds % 60
-                cell = "PT%02dH%02dM%02dS" % (hours, minutes, seconds)
+            if value_type in ("time", "timedelta"):
+                cell = service.ODS_VALUE_CONVERTERS[value_type](cell)
                 value_type = "time"
-            if value_type == "datetime":
+            elif value_type == "datetime":
                 # Keep the existing timezone-naive representation while
                 # preserving fractional seconds when present.
                 cell = cell.replace(tzinfo=None).isoformat()

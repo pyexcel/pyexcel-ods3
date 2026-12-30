@@ -4,8 +4,9 @@ releases:
 - changes:
   - action: updated
     details:
+    - Use the pyexcel-io time converters to preserve fractional seconds and negative durations in ODS files.
     - Write Decimal values as numbers instead of raising a KeyError.
-  date: tbd
+  date: 30.12.2026
   version: 0.6.5
 - changes:
   - action: fixed
