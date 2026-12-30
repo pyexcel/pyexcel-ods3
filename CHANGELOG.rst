@@ -1,11 +1,13 @@
 Change log
 ================================================================================
 
-0.6.5 - tbd
+0.6.5 - 30.12.2026
 --------------------------------------------------------------------------------
 
 **updated**
 
+#. Use the pyexcel-io time converters to preserve fractional seconds and
+   negative durations in ODS files.
 #. Write Decimal values as numbers instead of raising a KeyError.
 
 0.6.4 - 29.12.2026
