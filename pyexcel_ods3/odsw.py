@@ -8,6 +8,7 @@ ods writer using ezodf
 :license: New BSD License
 """
 
+from decimal import Decimal
 from collections.abc import Sized
 
 import ezodf
@@ -39,34 +40,27 @@ class ODSSheetWriter(ISheetWriter):
         """
         write a row into the file
         """
-        count = 0
-        for cell in array:
+        for count, cell in enumerate(array):
+            if cell is None:
+                continue
+            if isinstance(cell, Decimal):
+                # ODS stores every number as a float
+                cell = float(cell)
             value_type = service.ODS_WRITE_FORMAT_COVERSION[type(cell)]
-            if value_type == "time":
-                cell = cell.strftime("PT%HH%MM%SS")
-            elif value_type == "timedelta":
-                hours = cell.days * 24 + cell.seconds // 3600
-                minutes = (cell.seconds // 60) % 60
-                seconds = cell.seconds % 60
-                cell = "PT%02dH%02dM%02dS" % (hours, minutes, seconds)
+            if value_type in ("time", "timedelta"):
+                cell = service.ODS_VALUE_CONVERTERS[value_type](cell)
                 value_type = "time"
-            if value_type == "datetime":
-                cell = "%04d-%02d-%02dT%02d:%02d:%02d" % (
-                    cell.year,
-                    cell.month,
-                    cell.day,
-                    cell.hour,
-                    cell.minute,
-                    cell.second,
-                )
+            elif value_type == "datetime":
+                # Keep the existing timezone-naive representation while
+                # preserving fractional seconds when present.
+                cell = cell.replace(tzinfo=None).isoformat()
                 value_type = "date"
             elif value_type == "float":
-                if cell > MAX_INTEGER:
+                if abs(cell) > MAX_INTEGER:
                     raise IntegerAccuracyLossError("%s is too big" % cell)
             self.ods_sheet[self.current_row, count].set_value(
                 cell, value_type=value_type
             )
-            count += 1
         self.current_row += 1
 
     def write_array(self, table):
@@ -78,6 +72,8 @@ class ODSSheetWriter(ISheetWriter):
         if rows < 1:
             return
         columns = max([len(row) for row in to_write_data])
+        if not columns:
+            return
         self._set_size((rows, columns))
         for row in to_write_data:
             self.write_row(row)

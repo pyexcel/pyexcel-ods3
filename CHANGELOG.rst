@@ -1,6 +1,24 @@
 Change log
 ================================================================================
 
+0.6.5 - 30.12.2026
+--------------------------------------------------------------------------------
+
+**updated**
+
+#. Use the pyexcel-io time converters to preserve fractional seconds and
+   negative durations in ODS files.
+#. Write Decimal values as numbers instead of raising a KeyError.
+
+0.6.4 - 29.12.2026
+--------------------------------------------------------------------------------
+
+**fixed**
+
+#. Check the precision limit for negative numbers when writing ODS files.
+#. Preserve microseconds when writing datetime cells to ODS files.
+#. #34: Write None as a blank cell and handle sheets with only empty rows
+
 0.6.3 - 27.12.2026
 --------------------------------------------------------------------------------
 

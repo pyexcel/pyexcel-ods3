@@ -4,10 +4,24 @@ releases:
 - changes:
   - action: updated
     details:
+    - Use the pyexcel-io time converters to preserve fractional seconds and negative durations in ODS files.
+    - Write Decimal values as numbers instead of raising a KeyError.
+  date: 30.12.2026
+  version: 0.6.5
+- changes:
+  - action: fixed
+    details:
+    - Check the precision limit for negative numbers when writing ODS files.
+    - Preserve microseconds when writing datetime cells to ODS files.
+    - '#34: Write None as a blank cell and handle sheets with only empty rows'
+  date: 29.12.2026
+  version: 0.6.4
+- changes:
+  - action: updated
+    details:
     - attach the sheet to the book before writing cells, so that saving a sheet
       is linear instead of quadratic in the number of cells. Saving 100000 rows
       x 4 columns drops from ~228s to ~5s.
-
     - Accept single-pass table and row iterators when writing ODS sheets.
   date: 27.12.2026
   version: 0.6.3

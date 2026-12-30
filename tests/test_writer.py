@@ -1,9 +1,14 @@
 import os
+from io import BytesIO
+from datetime import time, timedelta
 
 from base import PyexcelWriterBase, PyexcelHatWriterBase
-from pyexcel_ods3 import get_data
-from pyexcel_ods3.odsw import ODSSheetWriter
+from pyexcel_io import service
+from pyexcel_ods3 import get_data, save_data
 from pyexcel_ods3.odsw import ODSWriter as Writer
+from pyexcel_ods3.odsw import ODSSheetWriter
+
+import pytest
 
 
 class TestNativeODSWriter:
@@ -95,3 +100,54 @@ def test_pr_28():
     assert content == {"shee1": [[datetime(2022, 1, 30, 15, 45, 45)]]}
 
     os.unlink(test_file)
+
+
+def test_datetime_round_trip_preserves_microseconds(tmp_path):
+    from datetime import datetime
+
+    timestamps = [
+        datetime(2026, 12, 23, 8, 12, 30, 123456),
+        datetime(2026, 12, 23, 8, 12, 30, 123457),
+    ]
+    path = str(tmp_path / "timestamps.ods")
+    writer = Writer(path, "ods")
+    writer.write({"timestamps": [[timestamp] for timestamp in timestamps]})
+    writer.close()
+
+    assert list(get_data(path)["timestamps"]) == [
+        [timestamp] for timestamp in timestamps
+    ]
+
+
+@pytest.mark.parametrize(
+    "value, encoded",
+    [
+        (time(12, 34, 56, 123456), "PT12H34M56.123456S"),
+        (timedelta(days=2, microseconds=1), "PT48H00M00.000001S"),
+        (timedelta(seconds=-1), "-PT00H00M01S"),
+    ],
+)
+def test_time_round_trip(value, encoded):
+    if service.time_value(encoded) is None:
+        pytest.skip("This pyexcel-io version cannot read " + encoded)
+
+    book = BytesIO()
+    save_data(book, {"Times": [[value]]})
+    book.seek(0)
+    assert get_data(book) == {"Times": [[value]]}
+
+
+def test_blank_cells_preserve_column_positions():
+    book = BytesIO()
+    save_data(book, {"Sheet": [[None, 0, None, False, "end"]]})
+    book.seek(0)
+    row = get_data(book)["Sheet"][0]
+    assert row == ["", 0, "", False, "end"]
+    assert row[3] is False
+
+
+def test_sheet_with_only_empty_rows():
+    book = BytesIO()
+    save_data(book, {"Empty": [[], []], "Other": [["value"]]})
+    book.seek(0)
+    assert get_data(book) == {"Empty": [], "Other": [["value"]]}
