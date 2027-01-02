@@ -26,8 +26,8 @@ class ODSSheet(ISheet):
 
     def _compute_data_bounds(self):
         """
-        Scan all cells once to determine the last row and column that contain
-        actual data (i.e. cells with a non-None value).
+        Find the last row and column containing
+        non-None values by scanning from the bottom right.
 
         ODS files produced by LibreOffice often contain rows whose
         ``table:number-rows-repeated`` attribute carries a very large value
@@ -46,11 +46,17 @@ class ODSSheet(ISheet):
         last_data_row = -1
         last_data_col = -1
 
-        for row in range(nrows):
-            for col in range(ncols):
+        # The first populated row fixes the bottom edge. Earlier rows
+        # can only extend the bounds to the right.
+        for row in reversed(range(nrows)):
+            for col in range(ncols - 1, last_data_col, -1):
                 if self.ods_sheet.get_cell((row, col)).value is not None:
-                    last_data_row = max(last_data_row, row)
-                    last_data_col = max(last_data_col, col)
+                    if last_data_row == -1:
+                        last_data_row = row
+                    last_data_col = col
+                    break
+            if last_data_col == ncols - 1:
+                break
 
         self._last_data_row = last_data_row
         self._last_data_col = last_data_col
