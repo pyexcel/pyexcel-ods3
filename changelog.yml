@@ -4,6 +4,12 @@ releases:
 - changes:
   - action: updated
     details:
+    - Skip cells that cannot extend the data bounds when reading ODS sheets.
+  date: tbd
+  version: 0.6.6
+- changes:
+  - action: updated
+    details:
     - Write NumPy numbers, enumerations and other classes derived from a known type instead of raising a KeyError.
   date: 31.12.2026
   version: 0.6.5
